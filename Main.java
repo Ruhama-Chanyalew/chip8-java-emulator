@@ -35,3 +35,9 @@ public class Main {
         System.out.println("======================================");
     }
 }
+
+// After cpu.loadRom(testRomName);
+System.out.println("--- Running CPU Cycles ---");
+cpu.emulateCycle();
+cpu.emulateCycle();
+cpu.emulateCycle();

@@ -112,3 +112,14 @@ public class Chip8 {
         System.out.println("-------------------");
     }
 }
+// Executes a single CPU cycle: Fetch -> Decode -> Execute
+public void emulateCycle() {
+    // 1. FETCH: Combine 2 successive 8-bit bytes into one 16-bit opcode
+    int opcode = ((memory[pc] & 0xFF) << 8) | (memory[pc + 1] & 0xFF);
+    
+    // Increment Program Counter to the next opcode
+    pc += 2;
+
+    // 2. DECODE & EXECUTE (we will add opcodes in Day 2 & 3)
+    System.out.printf("⚡ [PC: 0x%03X] Executing Opcode: 0x%04X%n", pc - 2, opcode);
+}
