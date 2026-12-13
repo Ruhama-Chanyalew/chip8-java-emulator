@@ -1,3 +1,6 @@
+//javac Chip8.java Main.java
+//java Main
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 

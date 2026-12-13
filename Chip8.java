@@ -123,3 +123,29 @@ public void emulateCycle() {
     // 2. DECODE & EXECUTE (we will add opcodes in Day 2 & 3)
     System.out.printf("⚡ [PC: 0x%03X] Executing Opcode: 0x%04X%n", pc - 2, opcode);
 }
+public void emulateCycle() {
+    int opcode = ((memory[pc] & 0xFF) << 8) | (memory[pc + 1] & 0xFF);
+    pc += 2;
+
+    int firstNibble = (opcode & 0xF000) >> 12; // First hex digit
+    int x = (opcode & 0x0F00) >> 8;           // Register index X
+    int nn = opcode & 0x00FF;                 // 8-bit constant value
+    int nnn = opcode & 0x0FFF;                // 12-bit memory address
+
+    switch (firstNibble) {
+        // Opcode 0x1NNN: JUMP to memory address NNN
+        case 0x1:
+            pc = nnn;
+            System.out.printf("  -> JUMP to address 0x%03X%n", pc);
+            break;
+
+        // Opcode 0x6XNN: Set Register Vx = NN
+        case 0x6:
+            V[x] = nn;
+            System.out.printf("  -> SET V[%d] = %d (0x%02X)%n", x, nn, nn);
+            break;
+
+        default:
+            System.out.printf("  -> Unknown Opcode: 0x%04X%n", opcode);
+    }
+}
