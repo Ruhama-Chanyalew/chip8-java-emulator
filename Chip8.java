@@ -114,16 +114,6 @@ public class Chip8 {
 }
 // Executes a single CPU cycle: Fetch -> Decode -> Execute
 public void emulateCycle() {
-    // 1. FETCH: Combine 2 successive 8-bit bytes into one 16-bit opcode
-    int opcode = ((memory[pc] & 0xFF) << 8) | (memory[pc + 1] & 0xFF);
-    
-    // Increment Program Counter to the next opcode
-    pc += 2;
-
-    // 2. DECODE & EXECUTE (we will add opcodes in Day 2 & 3)
-    System.out.printf("⚡ [PC: 0x%03X] Executing Opcode: 0x%04X%n", pc - 2, opcode);
-}
-public void emulateCycle() {
     int opcode = ((memory[pc] & 0xFF) << 8) | (memory[pc + 1] & 0xFF);
     pc += 2;
 
@@ -134,6 +124,30 @@ public void emulateCycle() {
 
     switch (firstNibble) {
         // Opcode 0x1NNN: JUMP to memory address NNN
+        int y = (opcode & 0x00F0) >> 4; // Register index Y
+
+// Opcode 0x7XNN: Add NN to Register Vx (Vx += NN)
+case 0x7:
+    V[x] = (V[x] + nn) & 0xFF; // Keep within 8 bits (0-255)
+    System.out.printf("  -> ADD %d to V[%d] = %d%n", nn, x, V[x]);
+    break;
+
+// Opcode 0x8XY_: Register-to-Register Math
+case 0x8:
+    int subCode = opcode & 0x000F;
+    switch (subCode) {
+        case 0x0: // 0x8XY0: Vx = Vy
+            V[x] = V[y];
+            System.out.printf("  -> ASSIGN V[%d] = V[%d]%n", x, y);
+            break;
+        case 0x4: // 0x8XY4: Vx += Vy with Carry flag in VF
+            int sum = V[x] + V[y];
+            V[0xF] = (sum > 255) ? 1 : 0; // Carry flag
+            V[x] = sum & 0xFF;
+            System.out.printf("  -> ADD V[%d] += V[%d], Carry = %d%n", x, y, V[0xF]);
+            break;
+    }
+    break;
         case 0x1:
             pc = nnn;
             System.out.printf("  -> JUMP to address 0x%03X%n", pc);
