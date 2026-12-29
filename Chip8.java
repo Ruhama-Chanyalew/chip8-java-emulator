@@ -126,6 +126,28 @@ public void emulateCycle() {
         // Opcode 0x1NNN: JUMP to memory address NNN
         int y = (opcode & 0x00F0) >> 4; // Register index Y
 
+case 0x0:
+    if (opcode == 0x00E0) {
+        // Clear 64x32 display
+        for (int row = 0; row < 32; row++) {
+            for (int col = 0; col < 64; col++) {
+                display[col][row] = false;
+            }
+        }
+    } else if (opcode == 0x00EE) {
+        // Return from subroutine
+        sp--;
+        pc = stack[sp];
+    }
+    break;
+
+case 0x2:
+    // Call subroutine at NNN
+    stack[sp] = pc;
+    sp++;
+    pc = nnn;
+    break;
+
 // Opcode 0x7XNN: Add NN to Register Vx (Vx += NN)
 case 0x7:
     V[x] = (V[x] + nn) & 0xFF; // Keep within 8 bits (0-255)
