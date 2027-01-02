@@ -181,6 +181,31 @@ case 0x8:
             System.out.printf("  -> SET V[%d] = %d (0x%02X)%n", x, nn, nn);
             break;
 
+        case 0xA: // 0xANNN: Set Index Register I = NNN
+    I = nnn;
+    break;
+
+case 0xD: // 0xDXYN: Draw N-byte sprite at (Vx, Vy)
+    int xCoord = V[x] % 64;
+    int yCoord = V[y] % 32;
+    int height = opcode & 0x000F;
+    V[0xF] = 0; // Reset collision flag
+
+    for (int row = 0; row < height; row++) {
+        int spriteByte = memory[I + row] & 0xFF;
+        for (int col = 0; col < 8; col++) {
+            if ((spriteByte & (0x80 >> col)) != 0) {
+                int px = (xCoord + col) % 64;
+                int py = (yCoord + row) % 32;
+                if (display[px][py]) {
+                    V[0xF] = 1; // Pixel collision detected
+                }
+                display[px][py] ^= true; // XOR draw
+            }
+        }
+    }
+    break;
+
         default:
             System.out.printf("  -> Unknown Opcode: 0x%04X%n", opcode);
     }
